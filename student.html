@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal</title>
+
+<style>
+:root {
+  --bg-deep: #0f1c2f;
+  --bg-mid: #164e63;
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-soft: rgba(255, 255, 255, 0.12);
+  --surface-card: #f7fbfc;
+  --text-main: #112033;
+  --text-soft: #566476;
+  --accent: #1e88a8;
+  --accent-dark: #0d5f79;
+  --accent-warm: #f0b45a;
+  --success: #1d8a63;
+  --danger: #c94b52;
+  --border: rgba(17, 32, 51, 0.1);
+  --shadow-lg: 0 24px 60px rgba(6, 24, 44, 0.2);
+  --shadow-md: 0 16px 35px rgba(6, 24, 44, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--text-main);
+  background:
+    radial-gradient(circle at top left, rgba(240, 180, 90, 0.2), transparent 28%),
+    radial-gradient(circle at right center, rgba(30, 136, 168, 0.24), transparent 25%),
+    linear-gradient(135deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #2f7e8a 100%);
+  animation: fadeIn 0.7s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.page-shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0 56px;
+}
+
+.login-card,
+.page-header,
+.section,
+.summary-card {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px);
+}
+
+.login-card {
+  width: min(460px, 100%);
+  margin: 40px auto 0;
+  padding: 34px 30px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fbff;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f7f9fc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.login-card h2,
+.page-header h1,
+.section h2,
+.complaint-box h4 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.login-card h2 {
+  margin: 16px 0 10px;
+  font-size: 2rem;
+}
+
+.login-card p {
+  margin: 0 0 24px;
+  color: rgba(248, 251, 255, 0.8);
+  line-height: 1.6;
+}
+
+.form-stack {
+  display: grid;
+  gap: 14px;
+}
+
+input:not([type="checkbox"]),
+select,
+textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(17, 32, 51, 0.12);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-main);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+input:not([type="checkbox"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: rgba(30, 136, 168, 0.45);
+  box-shadow: 0 0 0 4px rgba(30, 136, 168, 0.12);
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.button-row,
+.action-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+button {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 22px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.primary-btn,
+.submit-btn,
+.main-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #ffffff;
+  box-shadow: 0 14px 28px rgba(13, 95, 121, 0.28);
+}
+
+.secondary-btn,
+.main-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fbff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 24px rgba(6, 24, 44, 0.18);
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+#portal {
+  display: none;
+}
+
+.page-header {
+  padding: 34px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fbff;
+}
+
+.page-header h1 {
+  margin: 16px 0 10px;
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  line-height: 1.1;
+}
+
+.page-header p {
+  margin: 0;
+  max-width: 760px;
+  color: rgba(248, 251, 255, 0.8);
+  line-height: 1.75;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.summary-card {
+  padding: 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fbff;
+}
+
+.summary-card strong {
+  display: block;
+  font-size: 1.5rem;
+}
+
+.summary-card span {
+  display: block;
+  margin-top: 6px;
+  color: rgba(248, 251, 255, 0.78);
+}
+
+.container {
+  padding: 28px 0 0;
+}
+
+.action-row {
+  margin-top: 24px;
+}
+
+.section {
+  display: none;
+  margin-top: 28px;
+  padding: 30px;
+  border-radius: 28px;
+  background: rgba(247, 250, 252, 0.92);
+  text-align: left;
+}
+
+.section h2 {
+  margin: 0 0 10px;
+  font-size: 2rem;
+  color: var(--text-main);
+}
+
+.section-intro {
+  margin: 0 0 24px;
+  color: var(--text-soft);
+  line-height: 1.7;
+}
+
+.category-container {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.category-card {
+  min-width: 0;
+  padding: 22px 18px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #ffffff, #eef6f8);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.category-card:hover,
+.category-card.active {
+  transform: translateY(-6px);
+  border-color: rgba(30, 136, 168, 0.45);
+  box-shadow: 0 20px 35px rgba(6, 24, 44, 0.14);
+}
+
+.complaint-box {
+  margin-top: 24px;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px rgba(6, 24, 44, 0.08);
+  display: none;
+}
+
+.complaint-box h4 {
+  margin: 0 0 14px;
+  font-size: 1.35rem;
+  color: var(--accent-dark);
+}
+
+.option-group {
+  margin-bottom: 24px;
+}
+
+.option-group:last-child {
+  margin-bottom: 0;
+}
+
+.option-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.option-list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.option-list input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.full-span {
+  grid-column: 1 / -1;
+}
+
+.required {
+  color: var(--danger);
+}
+
+.static-panel {
+  display: block;
+}
+
+.toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  min-width: 280px;
+  max-width: 360px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  color: #ffffff;
+  box-shadow: var(--shadow-lg);
+  transform: translateX(120%);
+  transition: transform 0.35s ease;
+  overflow: hidden;
+  z-index: 1000;
+}
+
+.toast.show {
+  transform: translateX(0);
+}
+
+.toast.success {
+  background: linear-gradient(135deg, var(--success), #2fa67a);
+}
+
+.toast.error {
+  background: linear-gradient(135deg, var(--danger), #e07761);
+}
+
+.toast-progress {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.88);
+  margin-top: 10px;
+  width: 100%;
+  transition: width linear;
+}
+
+@media (max-width: 980px) {
+  .summary-grid,
+  .category-container,
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    width: min(100% - 24px, 100%);
+    padding: 24px 0 40px;
+  }
+
+  .login-card,
+  .page-header,
+  .section,
+  .summary-card,
+  .complaint-box {
+    border-radius: 22px;
+  }
+
+  .login-card,
+  .page-header,
+  .section,
+  .complaint-box {
+    padding: 22px 18px;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+  }
+
+  .section h2 {
+    font-size: 1.7rem;
+  }
+
+  .button-row,
+  .action-row {
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+    max-width: none;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="page-shell">
+  <div id="loginDiv" class="login-card">
+    <span class="eyebrow">Student access</span>
+    <h2>Student Login</h2>
+    <p>Sign in to submit complaints, share feedback, and track concerns in the right category.</p>
+
+    <div class="form-stack">
+      <input type="text" id="studentRegisterNumber" placeholder="Enter 10-character register number" minlength="10" maxlength="10" required>
+      <select id="studentBranch" required>
+        <option value="">Select Branch</option>
+        <option value="CSE">CSE</option>
+        <option value="CIC">CIC</option>
+        <option value="MECH">MECH</option>
+        <option value="IT">IT</option>
+        <option value="CIVIL">CIVIL</option>
+        <option value="ECE">ECE</option>
+        <option value="EEE">EEE</option>
+        <option value="CSD">CSD</option>
+      </select>
+      <input type="password" id="studentPassword" placeholder="Enter 8-character password" minlength="8" maxlength="8" required>
+      <div class="button-row">
+        <button class="primary-btn" onclick="loginStudent()">Login</button>
+        <button class="secondary-btn" onclick="location.href='index.html'">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="portal" class="container">
+    <div class="page-header">
+      <span class="eyebrow">Student workspace</span>
+      <h1>Student Portal</h1>
+      <p>Choose whether you want to raise a complaint or submit faculty feedback. The layout below is organized to make issue reporting faster and easier to understand.</p>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <strong>Complaint</strong>
+          <span>Report campus, academic, hostel, or admin-related issues.</span>
+        </div>
+        <div class="summary-card">
+          <strong>Feedback</strong>
+          <span>Share structured faculty feedback with required details.</span>
+        </div>
+        <div class="summary-card">
+          <strong>Clear flow</strong>
+          <span>Select a category, add context, and submit with confidence.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="main-btn" onclick="showComplaint(this)">Complaint</button>
+      <button class="main-btn" onclick="showFeedback(this)">Feedback</button>
+      <button class="secondary-btn" onclick="location.href='index.html'">Back</button>
+    </div>
+
+    <div id="complaintSection" class="section">
+      <h2>Select Complaint Category</h2>
+      <p class="section-intro">Pick the area that best matches your concern. Each category opens a structured set of common issues and space for extra detail.</p>
+
+      <div class="category-container">
+        <div class="category-card" onclick="openCategory('academic',this)">Academic Areas</div>
+        <div class="category-card" onclick="openCategory('campus',this)">Campus Facilities</div>
+        <div class="category-card" onclick="openCategory('admin',this)">Administrative / Support</div>
+        <div class="category-card" onclick="openCategory('hostel',this)">Hostel</div>
+      </div>
+
+      <div id="academic" class="complaint-box">
+        <div class="option-group">
+          <h4>Classroom</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Fan not working</label>
+            <label><input type="checkbox" class="complaint-option"> Light issue</label>
+            <label><input type="checkbox" class="complaint-option"> Projector issue</label>
+            <label><input type="checkbox" class="complaint-option"> Broken benches</label>
+          </div>
+          <textarea placeholder="Describe classroom issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Laboratory</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Equipment not working</label>
+            <label><input type="checkbox" class="complaint-option"> Safety issue</label>
+            <label><input type="checkbox" class="complaint-option"> Insufficient materials</label>
+          </div>
+          <textarea placeholder="Describe laboratory issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Library</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Insufficient books</label>
+            <label><input type="checkbox" class="complaint-option"> WiFi issue</label>
+            <label><input type="checkbox" class="complaint-option"> Noise disturbance</label>
+          </div>
+          <textarea placeholder="Describe library issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Examination Cell</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Hall ticket issue</label>
+            <label><input type="checkbox" class="complaint-option"> Result delay</label>
+            <label><input type="checkbox" class="complaint-option"> Incorrect marks</label>
+          </div>
+          <textarea placeholder="Describe examination issue (optional)"></textarea>
+        </div>
+      </div>
+
+      <div id="campus" class="complaint-box">
+        <div class="option-group">
+          <h4>Canteen</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Poor food quality</label>
+            <label><input type="checkbox" class="complaint-option"> Hygiene problem</label>
+            <label><input type="checkbox" class="complaint-option"> Overpricing</label>
+          </div>
+          <textarea placeholder="Describe canteen issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Washroom</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Unclean</label>
+            <label><input type="checkbox" class="complaint-option"> No water</label>
+            <label><input type="checkbox" class="complaint-option"> Maintenance required</label>
+          </div>
+          <textarea placeholder="Describe washroom issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Drinking Water Facility</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Filter not working</label>
+            <label><input type="checkbox" class="complaint-option"> No water supply</label>
+          </div>
+          <textarea placeholder="Describe water facility issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Campus Cleanliness</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Garbage not cleared</label>
+            <label><input type="checkbox" class="complaint-option"> Unhygienic surroundings</label>
+          </div>
+          <textarea placeholder="Describe cleanliness issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Parking Area</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> No parking space</label>
+            <label><input type="checkbox" class="complaint-option"> Security issue</label>
+          </div>
+          <textarea placeholder="Describe parking issue (optional)"></textarea>
+        </div>
+      </div>
+
+      <div id="admin" class="complaint-box">
+        <div class="option-group">
+          <h4>Accounts Office</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Fee payment issue</label>
+            <label><input type="checkbox" class="complaint-option"> Scholarship delay</label>
+          </div>
+          <textarea placeholder="Describe accounts issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Transport</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Bus delay</label>
+            <label><input type="checkbox" class="complaint-option"> Driver behavior</label>
+          </div>
+          <textarea placeholder="Describe transport issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>IT Support</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Login problem</label>
+            <label><input type="checkbox" class="complaint-option"> Website not working</label>
+          </div>
+          <textarea placeholder="Describe IT issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Security</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Entry issue</label>
+            <label><input type="checkbox" class="complaint-option"> Safety concern</label>
+          </div>
+          <textarea placeholder="Describe security issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Administrative Office</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Document delay</label>
+            <label><input type="checkbox" class="complaint-option"> Staff behavior</label>
+          </div>
+          <textarea placeholder="Describe administrative issue (optional)"></textarea>
+        </div>
+      </div>
+
+      <div id="hostel" class="complaint-box">
+        <div class="option-group">
+          <h4>Food</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Poor quality</label>
+            <label><input type="checkbox" class="complaint-option"> Less quantity</label>
+            <label><input type="checkbox" class="complaint-option"> Not hygienic</label>
+          </div>
+          <textarea placeholder="Describe food issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Room Facilities</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Broken furniture</label>
+            <label><input type="checkbox" class="complaint-option"> Electricity issue</label>
+            <label><input type="checkbox" class="complaint-option"> Fan not working</label>
+          </div>
+          <textarea placeholder="Describe room issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Cleanliness</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Room not cleaned</label>
+            <label><input type="checkbox" class="complaint-option"> Garbage not cleared</label>
+          </div>
+          <textarea placeholder="Describe cleanliness issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Water Supply</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> No water supply</label>
+            <label><input type="checkbox" class="complaint-option"> Low pressure</label>
+          </div>
+          <textarea placeholder="Describe water issue (optional)"></textarea>
+        </div>
+
+        <div class="option-group">
+          <h4>Security</h4>
+          <div class="option-list">
+            <label><input type="checkbox" class="complaint-option"> Safety concern</label>
+            <label><input type="checkbox" class="complaint-option"> Unauthorized entry</label>
+          </div>
+          <textarea placeholder="Describe security issue (optional)"></textarea>
+        </div>
+      </div>
+
+      <div class="complaint-box static-panel">
+        <h4>Additional Description (Optional)</h4>
+        <textarea placeholder="Provide any additional details here..."></textarea>
+        <div class="action-row">
+          <button class="submit-btn" onclick="submitComplaint()">Submit Complaint</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedbackSection" class="section">
+      <h2>Faculty Performance Feedback</h2>
+      <p class="section-intro">Provide structured feedback with the required class details and select the issues that best describe the concern.</p>
+
+      <div class="complaint-box static-panel">
+        <h4>Faculty Details</h4>
+        <div class="field-grid">
+          <div class="field-group full-span">
+            <label>Faculty Name (Optional)</label>
+            <input type="text" id="facultyName" placeholder="Enter faculty name">
+          </div>
+          <div class="field-group">
+            <label>Class <span class="required">*</span></label>
+            <input type="text" id="facultyClass" placeholder="Enter class">
+          </div>
+          <div class="field-group">
+            <label>Section <span class="required">*</span></label>
+            <input type="text" id="facultySection" placeholder="Enter section">
+          </div>
+          <div class="field-group full-span">
+            <label>Subject <span class="required">*</span></label>
+            <input type="text" id="facultySubject" placeholder="Enter subject">
+          </div>
+        </div>
+      </div>
+
+      <div class="complaint-box static-panel">
+        <h4>Select Issues</h4>
+        <div class="option-list">
+          <label><input type="checkbox" class="feedback-option"> Late coming</label>
+          <label><input type="checkbox" class="feedback-option"> Partiality towards students</label>
+          <label><input type="checkbox" class="feedback-option"> Not teaching properly</label>
+          <label><input type="checkbox" class="feedback-option"> Wasting class time</label>
+          <label><input type="checkbox" class="feedback-option"> Not completing syllabus</label>
+          <label><input type="checkbox" class="feedback-option"> Not clearing doubts</label>
+          <label><input type="checkbox" class="feedback-option"> Rude behaviour</label>
+          <label><input type="checkbox" class="feedback-option"> Too much homework</label>
+          <label><input type="checkbox" class="feedback-option"> Favouritism</label>
+          <label><input type="checkbox" class="feedback-option"> Irregular attendance</label>
+          <label><input type="checkbox" class="feedback-option"> Poor explanation skills</label>
+          <label><input type="checkbox" class="feedback-option"> Lack of practical examples</label>
+        </div>
+
+        <textarea placeholder="Additional comments (optional)"></textarea>
+
+        <div class="action-row">
+          <button class="submit-btn" onclick="submitFeedback()">Submit Feedback</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">
+  <div id="toastMessage"></div>
+  <div id="toastProgress" class="toast-progress"></div>
+</div>
+
+<script>
+function loginStudent(){
+  let registerNumber = document.getElementById("studentRegisterNumber").value.trim();
+  let branch = document.getElementById("studentBranch").value;
+  let password = document.getElementById("studentPassword").value.trim();
+  if(registerNumber==="" || branch==="" || password===""){
+    showToast("Please fill all fields.","error");
+    return;
+  }
+  if(registerNumber.length !== 10){
+    showToast("Register number must be exactly 10 characters.","error");
+    return;
+  }
+  if(password.length !== 8){
+    showToast("Password must be exactly 8 characters.","error");
+    return;
+  }
+  document.getElementById("loginDiv").style.display="none";
+  document.getElementById("portal").style.display="block";
+}
+
+function showComplaint(btn){
+  document.getElementById("complaintSection").style.display="block";
+  document.getElementById("feedbackSection").style.display="none";
+  setActiveButton(btn);
+}
+
+function showFeedback(btn){
+  document.getElementById("feedbackSection").style.display="block";
+  document.getElementById("complaintSection").style.display="none";
+  setActiveButton(btn);
+}
+
+function setActiveButton(btn){
+  document.querySelectorAll(".main-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function openCategory(id,card){
+  document.querySelectorAll(".complaint-box").forEach(box=>{
+    if(box.id) box.style.display="none";
+  });
+  document.getElementById(id).style.display="block";
+  document.querySelectorAll(".category-card").forEach(c=>c.classList.remove("active"));
+  card.classList.add("active");
+}
+
+function showToast(message,type){
+  let toast = document.getElementById("toast");
+  let msg = document.getElementById("toastMessage");
+  let progress = document.getElementById("toastProgress");
+
+  msg.innerText = message;
+  toast.className = "toast show " + type;
+
+  progress.style.transition = "none";
+  progress.style.width = "100%";
+
+  setTimeout(()=>{
+    progress.style.transition = "width 3s linear";
+    progress.style.width = "0%";
+  },50);
+
+  setTimeout(()=>{
+    toast.classList.remove("show");
+  },3000);
+}
+
+function submitComplaint(){
+  let options=document.querySelectorAll(".complaint-option");
+  let selected=false;
+
+  options.forEach(opt=>{
+    if(opt.checked){ selected=true; }
+  });
+
+  if(!selected){
+    showToast("Please select at least one complaint option.","error");
+    return;
+  }
+
+  showToast("Complaint submitted successfully!","success");
+}
+
+function submitFeedback(){
+  let classVal = document.getElementById("facultyClass").value.trim();
+  let section = document.getElementById("facultySection").value.trim();
+  let subject = document.getElementById("facultySubject").value.trim();
+
+  if(classVal === "" || section === "" || subject === ""){
+    showToast("Class, Section and Subject are mandatory.","error");
+    return;
+  }
+
+  let options=document.querySelectorAll(".feedback-option");
+  let selected=false;
+
+  options.forEach(opt=>{
+    if(opt.checked){ selected=true; }
+  });
+
+  if(!selected){
+    showToast("Please select at least one feedback issue.","error");
+    return;
+  }
+
+  showToast("Faculty feedback submitted successfully!","success");
+}
+</script>
+
+</body>
+</html>

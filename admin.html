@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrative Officer Portal</title>
+
+<style>
+:root {
+  --bg-deep: #0f1c2f;
+  --bg-mid: #164e63;
+  --surface: rgba(255, 255, 255, 0.94);
+  --text-main: #112033;
+  --text-soft: #546274;
+  --accent: #1e88a8;
+  --accent-dark: #0d5f79;
+  --success: #1d8a63;
+  --warning: #d6933b;
+  --border: rgba(17, 32, 51, 0.1);
+  --shadow-lg: 0 24px 60px rgba(6, 24, 44, 0.2);
+  --shadow-md: 0 16px 35px rgba(6, 24, 44, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--text-main);
+  background:
+    radial-gradient(circle at top left, rgba(240, 180, 90, 0.16), transparent 26%),
+    radial-gradient(circle at right center, rgba(30, 136, 168, 0.22), transparent 24%),
+    linear-gradient(135deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #2f7e8a 100%);
+  animation: fadeIn 0.7s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.page-shell {
+  width: min(1220px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0 56px;
+}
+
+.login-card,
+.page-header,
+.card,
+.filters,
+.table-panel {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px);
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f7f9fc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.login-card {
+  width: min(460px, 100%);
+  margin: 40px auto 0;
+  padding: 34px 30px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fbff;
+  text-align: center;
+}
+
+.login-card h2,
+.page-header h1,
+.card h3,
+.table-panel h3 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.login-card h2 {
+  margin: 16px 0 10px;
+  font-size: 2rem;
+}
+
+.login-card p {
+  margin: 0 0 24px;
+  color: rgba(248, 251, 255, 0.8);
+  line-height: 1.6;
+}
+
+.form-stack {
+  display: grid;
+  gap: 14px;
+}
+
+select,
+input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(17, 32, 51, 0.12);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-main);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+select:focus,
+input:focus {
+  outline: none;
+  border-color: rgba(30, 136, 168, 0.45);
+  box-shadow: 0 0 0 4px rgba(30, 136, 168, 0.12);
+}
+
+.button-row,
+.footer-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+button {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 22px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.primary-btn,
+.action-btn.resolve {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #ffffff;
+  box-shadow: 0 14px 28px rgba(13, 95, 121, 0.24);
+}
+
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #000204;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 24px rgba(6, 24, 44, 0.18);
+}
+
+.dashboard-shell {
+  display: none;
+  margin-top: 24px;
+}
+
+.page-header {
+  padding: 34px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fbff;
+}
+
+.page-header h1 {
+  margin: 16px 0 8px;
+  font-size: clamp(2.1rem, 4vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.page-header p {
+  margin: 0;
+  color: rgba(248, 251, 255, 0.8);
+  line-height: 1.75;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.card {
+  padding: 24px;
+  border-radius: 24px;
+  background: rgba(247, 250, 252, 0.94);
+}
+
+.card h3 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  color: var(--accent-dark);
+}
+
+.card p {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 24px;
+  border-radius: 28px;
+  background: rgba(247, 250, 252, 0.92);
+}
+
+.filter-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.table-panel {
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: 28px;
+  background: rgba(247, 250, 252, 0.92);
+}
+
+.table-panel h3 {
+  margin: 0 0 16px;
+  font-size: 1.7rem;
+  color: var(--text-main);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(6, 24, 44, 0.08);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+th,
+td {
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(17, 32, 51, 0.08);
+  text-align: left;
+}
+
+th {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+tbody tr:nth-child(even) {
+  background: #f7fbfc;
+}
+
+tbody tr:hover {
+  background: #edf7fa;
+}
+
+.action-btn {
+  padding: 10px 16px;
+  border-radius: 999px;
+}
+
+.footer-actions {
+  margin-top: 20px;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 120%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  min-width: 280px;
+  max-width: calc(100% - 32px);
+  padding: 14px 18px;
+  border-radius: 18px;
+  color: #ffffff;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.35s ease;
+  z-index: 1000;
+}
+
+#toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 980px) {
+  .cards,
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    width: min(100% - 24px, 100%);
+    padding: 24px 0 40px;
+  }
+
+  .login-card,
+  .page-header,
+  .card,
+  .filters,
+  .table-panel {
+    border-radius: 22px;
+  }
+
+  .login-card,
+  .page-header,
+  .filters,
+  .table-panel {
+    padding: 22px 18px;
+  }
+
+  .button-row,
+  .footer-actions {
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="page-shell">
+  <div id="loginDiv" class="login-card">
+    <span class="eyebrow">Administrative access</span>
+    <h2>Admin Login</h2>
+    <p>Sign in to monitor complaints, track resolutions, and review faculty feedback from a centralized dashboard.</p>
+
+    <div class="form-stack">
+      <input type="text" id="adminNameInput" placeholder="Enter your name" required>
+      <select id="adminDesignation" required>
+        <option value="">Select Designation</option>
+        <option value="Administrative Officer">Administrative Officer</option>
+        <option value="Dean">Dean</option>
+        <option value="Principal">Principal</option>
+        <option value="Registrar">Registrar</option>
+      </select>
+      <input type="password" id="adminPassword" placeholder="Enter 8-character password" minlength="8" maxlength="8" required>
+      <div class="button-row">
+        <button class="primary-btn" onclick="loginAdmin()">Login</button>
+        <button class="secondary-btn" onclick="location.href='index.html'">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashboard" class="dashboard-shell">
+    <div class="page-header">
+      <span class="eyebrow">Administration dashboard</span>
+      <h1>Administrative Officer Portal</h1>
+      <p>Welcome, <span id="adminName"></span>. Use this view to monitor the overall complaint pipeline and review faculty feedback in one polished workspace.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card"><h3>Total Complaints</h3><p id="totalComplaints">0</p></div>
+      <div class="card"><h3>Pending</h3><p id="pendingComplaints">0</p></div>
+      <div class="card"><h3>Resolved</h3><p id="resolvedComplaints">0</p></div>
+      <div class="card"><h3>Total Feedbacks</h3><p id="totalFeedbacks">0</p></div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label for="categoryFilter">Filter Complaints by Category</label>
+        <select id="categoryFilter" onchange="applyFilters()">
+          <option value="">All</option>
+          <option value="Academic Areas">Academic Areas</option>
+          <option value="Campus Facilities">Campus Facilities</option>
+          <option value="Hostel">Hostel</option>
+          <option value="Administrative / Support">Administrative / Support</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="statusFilter">Filter by Status</label>
+        <select id="statusFilter" onchange="applyFilters()">
+          <option value="">All</option>
+          <option value="Pending">Pending</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-panel">
+      <h3>All Complaints</h3>
+      <div class="table-wrap">
+        <table id="complaintTable">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Category</th>
+              <th>Sub-category</th>
+              <th>Branch/Class</th>
+              <th>Section</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-panel">
+      <h3>All Feedbacks</h3>
+      <div class="table-wrap">
+        <table id="feedbackTable">
+          <thead>
+            <tr>
+              <th>Faculty</th>
+              <th>Branch/Class</th>
+              <th>Section</th>
+              <th>Feedback Type</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="footer-actions">
+        <button class="secondary-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let complaints = [
+  {student:"Alice", category:"Academic Areas", sub:"Classroom", branch:"CSE", section:"A", desc:"Fan not working", status:"Pending"},
+  {student:"Bob", category:"Campus Facilities", sub:"Canteen", branch:"ECE", section:"B", desc:"Food quality bad", status:"Pending"},
+  {student:"Charlie", category:"Hostel", sub:"Food", branch:"CIC", section:"A", desc:"Poor meals", status:"Resolved"},
+  {student:"David", category:"Academic Areas", sub:"Laboratory", branch:"MECH", section:"A", desc:"Equipment broken", status:"Pending"},
+  {student:"Eva", category:"Campus Facilities", sub:"Library", branch:"CIVIL", section:"B", desc:"No books", status:"Resolved"},
+  {student:"Frank", category:"Administrative / Support", sub:"Registration", branch:"EEE", section:"A", desc:"Slow process", status:"Pending"},
+  {student:"Grace", category:"Hostel", sub:"WiFi", branch:"CSD", section:"B", desc:"No internet", status:"Pending"}
+];
+
+let feedbacks = [
+  {student:"Alice", faculty:"Mr. Sharma", branch:"CSE", section:"A", type:"Late coming", desc:"Came late 2 times"},
+  {student:"Bob", faculty:"Ms. Rao", branch:"ECE", section:"B", type:"Partiality", desc:"Favors some students"},
+  {student:"Charlie", faculty:"Mrs. Gupta", branch:"IT", section:"A", type:"Wasting time", desc:"Chats too much"},
+  {student:"David", faculty:"Dr. Kumar", branch:"MECH", section:"A", type:"Late coming", desc:"Always late"},
+  {student:"Eva", faculty:"Prof. Singh", branch:"CIVIL", section:"B", type:"Not teaching", desc:"Skips lessons"},
+  {student:"Frank", faculty:"Ms. Patel", branch:"EEE", section:"A", type:"Partiality", desc:"Biased marks"},
+  {student:"Grace", faculty:"Mr. Reddy", branch:"CSD", section:"B", type:"Wasting time", desc:"Irrelevant talks"}
+];
+
+let currentAdmin="";
+
+function loginAdmin(){
+  let name = document.getElementById("adminNameInput").value.trim();
+  let desig = document.getElementById("adminDesignation").value;
+  let pass = document.getElementById("adminPassword").value.trim();
+  if(name==="" || desig==="" || pass===""){ showToast("Please fill all fields","error"); return;}
+  if(pass.length !== 8){ showToast("Password must be exactly 8 characters","error"); return;}
+  currentAdmin=name;
+  document.getElementById("adminName").innerText=currentAdmin;
+  document.getElementById("loginDiv").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  renderDashboard();
+}
+
+function logout(){
+  currentAdmin="";
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("loginDiv").style.display="block";
+}
+
+function renderDashboard(){
+  document.getElementById("totalComplaints").innerText = complaints.length;
+  document.getElementById("pendingComplaints").innerText = complaints.filter(c=>c.status==="Pending").length;
+  document.getElementById("resolvedComplaints").innerText = complaints.filter(c=>c.status==="Resolved").length;
+  document.getElementById("totalFeedbacks").innerText = feedbacks.length;
+
+  renderComplaintTable(complaints);
+  renderFeedbackTable(feedbacks);
+}
+
+function renderComplaintTable(data){
+  let tbody = document.querySelector("#complaintTable tbody");
+  tbody.innerHTML="";
+  data.forEach((c,i)=>{
+    let tr = document.createElement("tr");
+    tr.innerHTML=`
+      <td>${c.student}</td>
+      <td>${c.category}</td>
+      <td>${c.sub}</td>
+      <td>${c.branch}</td>
+      <td>${c.section}</td>
+      <td>${c.desc}</td>
+      <td>${c.status}</td>
+      <td>
+        <button class="action-btn resolve" onclick="toggleStatus(${i})">${c.status==="Pending"?"Resolve":"Solved"}</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderFeedbackTable(data){
+  let tbody = document.querySelector("#feedbackTable tbody");
+  tbody.innerHTML="";
+  data.forEach(f=>{
+    let tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${f.faculty}</td>
+      <td>${f.branch}</td>
+      <td>${f.section}</td>
+      <td>${f.type}</td>
+      <td>${f.desc}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleStatus(index){
+  complaints[index].status = complaints[index].status==="Pending"?"Resolved":"Pending";
+  showToast("Complaint status updated","success");
+  renderDashboard();
+}
+
+function applyFilters(){
+  let cat = document.getElementById("categoryFilter").value;
+  let status = document.getElementById("statusFilter").value;
+
+  let filtered = complaints;
+  if(cat) filtered = filtered.filter(c=>c.category===cat);
+  if(status) filtered = filtered.filter(c=>c.status===status);
+
+  renderComplaintTable(filtered);
+}
+
+function showToast(msg,type){
+  let toast=document.getElementById("toast");
+  toast.innerText = msg;
+  toast.style.backgroundColor = type==="error"?"#c94b52":"#1d8a63";
+  toast.className="show";
+  setTimeout(()=>{ toast.className = toast.className.replace("show",""); },3000);
+}
+</script>
+
+</body>
+</html>
